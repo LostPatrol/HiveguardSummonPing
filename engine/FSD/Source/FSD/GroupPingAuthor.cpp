@@ -1,6 +1,7 @@
 // Generate a local Blueprint that expands each live Hiveguard ping to its own group.
 #include "GroupPingAuthor.h"
 #include "StockPingTypes.h"
+#include "AIController.h"
 
 #include "AssetRegistry/AssetRegistryState.h"
 #include "Components/MeshComponent.h"
@@ -61,7 +62,7 @@ UEdGraphPin* ActivePing(UEdGraph* Graph, UEdGraphPin* Exec, UEdGraphPin* Target)
 UClass* ControllerType()
 {
     const TCHAR* Package = TEXT("/Game/Enemies/Spider/TankBoss/BossHeavy/AIC_Spider_Boss_Heavy");
-    auto* BP = FKismetEditorUtilities::CreateBlueprint(AActor::StaticClass(), CreatePackage(Package),
+    auto* BP = FKismetEditorUtilities::CreateBlueprint(AAIController::StaticClass(), CreatePackage(Package),
         TEXT("AIC_Spider_Boss_Heavy"), BPTYPE_Normal, UBlueprint::StaticClass(), UBlueprintGeneratedClass::StaticClass());
     Collection(BP, TEXT("SpawnedEnemies"), AFSDPawn::StaticClass(), EPinContainerType::Set);
     FKismetEditorUtilities::CompileBlueprint(BP);
@@ -83,11 +84,18 @@ void Publish(UEdGraph* Graph, UEdGraphPin* Exec, UClass* Controller)
     auto* Convert = Call(Graph, UBlueprintSetLibrary::StaticClass(), TEXT("Set_ToArray"), Pin(Bosses, TEXT("LoopBody")));
     Wire(Set, Convert, TEXT("A"));
     auto* Members = Pin(Convert, TEXT("Result"));
-    auto* Scan = Each(Graph, Then(Convert), Members);
+
+    // The stock AI owns exactly one Hiveguard. Its pawn is a trigger, never an extra outline.
+    auto* Boss = Out(Call(Graph, AController::StaticClass(), TEXT("K2_GetPawn"), nullptr, AI));
+    auto* BossPing = ArrayCall(Graph, TEXT("Array_Contains"), TEXT("Targets"), nullptr, Boss);
+    auto* Direct = Branch(Graph, Then(Convert), Out(BossPing));
+    auto* Scan = Each(Graph, Pin(Direct, TEXT("else")), Members);
     auto* Pawn = Pin(Scan, TEXT("Array Element"));
     auto* Pings = ArrayCall(Graph, TEXT("Array_Contains"), TEXT("Targets"), nullptr, Pawn);
     auto* Match = Branch(Graph, Pin(Scan, TEXT("LoopBody")), Out(Pings));
     auto* Group = Each(Graph, Then(Match), Members);
+    Wire(Then(Direct), Group, TEXT("Exec"));
+    check(Pin(Group, TEXT("Exec"))->LinkedTo.Num() == 2);
     ArrayCall(Graph, TEXT("Array_AddUnique"), TEXT("Highlighted"), Pin(Group, TEXT("LoopBody")), Pin(Group, TEXT("Array Element")));
 }
 

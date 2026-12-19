@@ -9,15 +9,6 @@ async function scenario(ctx){
  const meshClass=StaticFindObject('/Script/Engine.MeshComponent');
  const meshes=x=>Array.from(call(x,'K2_GetComponentsByClass',meshClass)||[]).filter(m=>name(m)&&call(m,'IsVisible'));
  const lit=x=>meshes(x).some(m=>get(m,'bRenderCustomDepth')&&get(m,'CustomDepthStencilValue')===253);
- function snapshot(stage){return guard(()=>{
-   const list=living();
-   const state={stage,alive:list.length,lit:list.filter(lit).length,phase:get(boss,'HeavyTankState'),
-    relay:actors('InitCave_C').map(x=>({n:name(x),local:attempt(()=>call(x,'HasAuthority')),count:attempt(()=>get(x,'Highlighted').length)})),
-    marks:actors('LaserPointerMarker').map(x=>name(get(x,'LookAtActor')))};
-   log('view',state);
-   return state;
- });
- }
  await sync('boss');
  guard(()=>{if(host&&!living().length&&call(call(boss,'GetController'),'CanSpawnSentinels'))call(call(boss,'GetController'),'SpawnEnemies')});
  await until(()=>living().length===4,'four members',22000);
@@ -46,19 +37,37 @@ async function scenario(ctx){
  await sync('position');
  await wait(1300);
  const laser=await until(()=>actors('LaserPointerItem').find(x=>['GetInstigator','GetOwner'].some(k=>name(call(x,k))===name(ctx.peer.pawn))),'laser',12000);
- for(const key of ['A','B']){
-   guard(()=>{
-     const cam=get(ctx.peer.pc,'PlayerCameraManager');
-     call(ctx.peer.pc,'SetControlRotation',call(math,'FindLookAtRotation',call(cam,'GetCameraLocation'),{X:500,Y:0,Z:90}));
-     const x=(key==='A'?a:b)[0];
-     if(host)call(laser,'ServerPlaceMarker',pos(x),{X:0,Y:0,Z:1},x,meshes(x)[0],null,0);
+ const second=await until(()=>actors('ENE_Spider_Boss_Heavy_C').find(x=>name(x)!==name(boss)),'second boss');
+ const installed=host||!!cfg.install.Guest?.package;
+ const sender=cfg.install.Guest?.package?'Host':'Guest';
+ async function ping(key,target,expected){
+   if(role===sender)guard(()=>{
+     call(laser,'ServerPlaceMarker',pos(target),{X:0,Y:0,Z:1},target,meshes(target)[0],null,0);
    });
    await sync('ping'+key);
    await wait(1500);
-   const counts=guard(()=>[a.filter(lit).length,b.filter(lit).length]);
-   log('swap',{key,counts});
+   const counts=guard(()=>[lit(boss),lit(second),a.filter(lit).length,b.filter(x=>isAlive(x)&&lit(x)).length]);
+   log('swap',{key,counts,sender,installed});
+   await wait(100);
    await windowEvent({op:'screen',name:'group'+key});
-   assert(counts.join() === (key==='A'?'4,0':'0,4'),'only '+key,counts);
+   assert(counts.join()===expected.join(),'only '+key,counts);
    await sync('verified'+key);
  }
+ const n=installed?4:0;
+ await ping('BossA',boss,[true,false,n,0]);
+ await ping('BossB',second,[false,true,0,n]);
+ await ping('MemberA',a[0],[false,false,installed?4:1,0]);
+ await ping('MemberB',b[0],[false,false,0,installed?4:1]);
+ await ping('ReturnA',boss,[true,false,n,0]);
+ if(host){
+   for(const x of b){
+     guard(()=>call(call(x,'GetHealthComponent'),'Kill',ctx.peer.pawn));
+     await wait(200);
+   }
+ }
+ await until(()=>get(second,'HeavyTankState')===1,'second group cleared',12000);
+ await sync('empty');
+ await ping('EmptyB',second,[false,true,0,0]);
+ await until(()=>!lit(second)&&a.every(x=>!lit(x)),'expiry',35000);
+ assert(guard(()=>team(ctx.peer).length===2&&a.every(isAlive)),'connected with A alive',role);
 }
