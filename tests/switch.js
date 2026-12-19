@@ -56,8 +56,9 @@ async function scenario(ctx){
  const n=installed?4:0;
  await ping('BossA',boss,[true,false,n,0]);
  await ping('BossB',second,[false,true,0,n]);
- await ping('MemberA',a[0],[false,false,installed?4:1,0]);
- await ping('MemberB',b[0],[false,false,0,installed?4:1]);
+ await ping('MemberA',a[0],[installed,false,installed?4:1,0]);
+ await ping('MemberB',b[0],[false,installed,0,installed?4:1]);
+ await ping('ReturnB',second,[false,true,0,n]);
  await ping('ReturnA',boss,[true,false,n,0]);
  if(host){
    for(const x of b){
@@ -68,6 +69,6 @@ async function scenario(ctx){
  await until(()=>get(second,'HeavyTankState')===1,'second group cleared',12000);
  await sync('empty');
  await ping('EmptyB',second,[false,true,0,0]);
- await until(()=>!lit(second)&&a.every(x=>!lit(x)),'expiry',35000);
+ await until(()=>!lit(boss)&&!lit(second)&&a.every(x=>!lit(x)),'expiry',35000);
  assert(guard(()=>team(ctx.peer).length===2&&a.every(isAlive)),'connected with A alive',role);
 }

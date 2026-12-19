@@ -4,7 +4,7 @@
 param(
     [string]$EngineRoot = (Join-Path $env:ProgramFiles 'Epic Games\UE_4.27'),
     [string]$BuildRoot = 'F:\DRGModBuild\HiveguardSummonPing',
-    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '1.1.0'
+    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '1.2.0'
 )
 
 $ErrorActionPreference = 'Stop'

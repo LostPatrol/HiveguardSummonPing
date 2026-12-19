@@ -85,7 +85,7 @@ void Publish(UEdGraph* Graph, UEdGraphPin* Exec, UClass* Controller)
     Wire(Set, Convert, TEXT("A"));
     auto* Members = Pin(Convert, TEXT("Result"));
 
-    // The stock AI owns exactly one Hiveguard. Its pawn is a trigger, never an extra outline.
+    // Keep the owner in the same set when switching from a member to a direct ping.
     auto* Boss = Out(Call(Graph, AController::StaticClass(), TEXT("K2_GetPawn"), nullptr, AI));
     auto* BossPing = ArrayCall(Graph, TEXT("Array_Contains"), TEXT("Targets"), nullptr, Boss);
     auto* Direct = Branch(Graph, Then(Convert), Out(BossPing));
@@ -93,9 +93,10 @@ void Publish(UEdGraph* Graph, UEdGraphPin* Exec, UClass* Controller)
     auto* Pawn = Pin(Scan, TEXT("Array Element"));
     auto* Pings = ArrayCall(Graph, TEXT("Array_Contains"), TEXT("Targets"), nullptr, Pawn);
     auto* Match = Branch(Graph, Pin(Scan, TEXT("LoopBody")), Out(Pings));
-    auto* Group = Each(Graph, Then(Match), Members);
-    Wire(Then(Direct), Group, TEXT("Exec"));
-    check(Pin(Group, TEXT("Exec"))->LinkedTo.Num() == 2);
+    auto* IncludeBoss = ArrayCall(Graph, TEXT("Array_AddUnique"), TEXT("Highlighted"), Then(Match), Boss);
+    Wire(Then(Direct), IncludeBoss, TEXT("execute"));
+    check(Pin(IncludeBoss, TEXT("execute"))->LinkedTo.Num() == 2);
+    auto* Group = Each(Graph, Then(IncludeBoss), Members);
     ArrayCall(Graph, TEXT("Array_AddUnique"), TEXT("Highlighted"), Pin(Group, TEXT("LoopBody")), Pin(Group, TEXT("Array Element")));
 }
 

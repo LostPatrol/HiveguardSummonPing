@@ -19,7 +19,7 @@
   ],
   "install": {
     "Host": {
-      "package": "../dist/HiveguardSummonPing-v1.1.0.zip"
+      "package": "../dist/HiveguardSummonPing-v1.2.0.zip"
     }
   }
 }

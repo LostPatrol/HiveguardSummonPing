@@ -28,7 +28,7 @@ async function scenario(ctx){
  const lit=x=>meshes(x).some(m=>get(m,'bRenderCustomDepth')&&get(m,'CustomDepthStencilValue')===253);
  function snapshot(stage){return guard(()=>{
    const list=living();
-   const state={other:other.filter(lit).length,wild:lit(wild),stage,alive:list.length,lit:list.filter(lit).length,phase:get(boss,'HeavyTankState'),
+   const state={bossLit:lit(boss),other:other.filter(lit).length,wild:lit(wild),stage,alive:list.length,lit:list.filter(lit).length,phase:get(boss,'HeavyTankState'),
     relay:actors('InitCave_C').map(x=>({n:name(x),local:attempt(()=>call(x,'HasAuthority')),count:attempt(()=>get(x,'Highlighted').length)})),
     marks:actors('LaserPointerMarker').map(x=>name(get(x,'LookAtActor')))};
    log('view',state);
@@ -76,7 +76,7 @@ async function scenario(ctx){
  await wait(1200);
  const partial=snapshot('death');
  await sync('death');
- await until(()=>living().every(x=>!lit(x)),'expiry',30000);
+ await until(()=>!lit(boss)&&living().every(x=>!lit(x)),'expiry',30000);
  const clear=snapshot('expiry');
  await sync('clear');
  if(host)guard(()=>{for(const x of living()){allowDamage(x,true);call(call(x,'GetHealthComponent'),'Kill',ctx.peer.pawn)}});
@@ -85,6 +85,7 @@ async function scenario(ctx){
  assert(guard(()=>other.every(isAlive)&&isAlive(wild)),'controls remain alive',other.length);
  assert(!marked.other&&!partial.other,'second group excluded',marked.other);
  assert(!marked.wild&&!partial.wild,'unrelated excluded',marked.wild);
+ assert(marked.bossLit&&partial.bossLit&&!clear.bossLit,'owner follows group',marked);
  assert(marked.lit===4&&marked.alive===4,'whole group',marked);
  assert(partial.lit===3&&partial.alive===3&&partial.phase===0,'remaining',partial);
  assert(clear.alive===3&&clear.lit===0,'expiry',clear);
