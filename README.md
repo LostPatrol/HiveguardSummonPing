@@ -1,5 +1,7 @@
 # Hiveguard Summon Ping / 巢主召唤物整体高亮
 
+[Download 1.2.0](https://github.com/LostPatrol/HiveguardSummonPing/releases/download/v1.2.0/HiveguardSummonPing-v1.2.0.zip) · [Releases](https://github.com/LostPatrol/HiveguardSummonPing/releases)
+
 ![Ping the Hiveguard to outline its living Sentinels](docs/cover.png)
 
 Ping a Dreadnought Hiveguard or any of its summons with the Laser Pointer to highlight the Hiveguard and all its living summons. The extra outlines disappear when the ping expires.
