@@ -4,4 +4,4 @@ Windows / UE 4.27.2，纯 Pak 双端同装。入口 /Game/HiveguardSummonPing/In
 
 控制器声明在编辑器以原路径生成，禁止装入玩家包。SpawnedEnemies 为非复制 TSet<AFSDPawn*>。原版死亡回调从集合删除，清空后 HeavyTankState 由 0 转 1，三个弱点破坏后转 2。换怪须保留原版回调和可描边的 Pawn。
 
-27475788 和 27284476 六个相关资产哈希一致。双端 Full 沙盒仅验 27284476，见 tests/README.md。未验单端混装、异版、晚加入、Steam 广域网或完全替换召唤逻辑的 Mod。
+27475788 和 27284476 六个相关资产哈希一致。两版均已验双端 Full 沙盒。27475788 已验证原版、深渊复仇者和精英三颚，见 tests/cd1。精英要在 CD1 生成回调生效，事后追加组件实测 IsElite 为假。未验单端混装、异版、晚加入、Steam 广域网或完全替换召唤逻辑的 Mod。

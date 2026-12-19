@@ -1,0 +1,9 @@
+{
+  "Name": "SummonTest",
+  "EnemyDescriptors": {
+    "ED_Spider_Tank_HeavySpawn": {
+      "Base": "ED_Mactera_TripleShooter",
+      "Elite": true
+    }
+  }
+}
