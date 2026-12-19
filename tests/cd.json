@@ -1,0 +1,15 @@
+{
+  "mission": "Sandbox",
+  "players": 2,
+  "god": true,
+  "script": "cd.js",
+  "steps": [],
+  "install": {
+    "Host": {
+      "package": "../dist/HiveguardSummonPing-v1.0.0.zip"
+    },
+    "Guest": {
+      "package": "../dist/HiveguardSummonPing-v1.0.0.zip"
+    }
+  }
+}

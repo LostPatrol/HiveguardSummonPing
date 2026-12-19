@@ -1,0 +1,28 @@
+{
+  "mission": "Sandbox",
+  "players": 2,
+  "god": true,
+  "script": "switch.js",
+  "steps": [
+    {
+      "op": "spawn",
+      "group": "boss",
+      "type": "/Game/Enemies/Spider/TankBoss/BossHeavy/ENE_Spider_Boss_Heavy.ENE_Spider_Boss_Heavy_C",
+      "enemy": true,
+      "at": [
+        1300,
+        0,
+        250
+      ],
+      "ai": true
+    }
+  ],
+  "install": {
+    "Host": {
+      "package": "../dist/HiveguardSummonPing-v1.0.0.zip"
+    },
+    "Guest": {
+      "package": "../dist/HiveguardSummonPing-v1.0.0.zip"
+    }
+  }
+}
